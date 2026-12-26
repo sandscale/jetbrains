@@ -100,6 +100,7 @@ class ViewsTest {
         assertFalse(button(panel.sandboxes, "Resume").isEnabled)
         assertTrue(button(panel.sandboxes, "Fork...").isEnabled)
         shoot("03-sandboxes-logs", panel) { panel.sandboxDetails!!.runs.select(0) }
+        shootComponent("03-sandboxes-narrow", panel, 360, 600)
         panel.sandboxDetails!!.selectedIndex = 1
         shoot("04-sandbox-files", panel)
         panel.sandboxDetails!!.selectedIndex = 2

@@ -53,7 +53,8 @@ class SandscalePanel(
     private val codeButton = JButton("Use a sign-in code instead")
     private val cancelButton = JButton("Cancel").also { it.isVisible = false }
     @Volatile private var cancelSignIn = false
-    val tabs = JTabbedPane()
+    // Scrolling tabs: at a narrow width the IDE's own tab arrows appear instead of cut-off titles.
+    val tabs = JTabbedPane().also { it.tabLayoutPolicy = JTabbedPane.SCROLL_TAB_LAYOUT }
 
     val sandboxes: ResourceTab<Sandbox>
     val workspaces: ResourceTab<Workspace>
@@ -145,14 +146,16 @@ class SandscalePanel(
 
         val header = JPanel(BorderLayout())
         header.border = BorderFactory.createEmptyBorder(4, 8, 4, 4)
-        val left = JPanel(FlowLayout(FlowLayout.LEFT, 8, 0))
-        left.add(account)
-        left.add(usage)
+        // The usage line gets the width that is left and is cut with an ellipsis; the tooltip has all of it.
+        val left = JPanel(BorderLayout(8, 0))
+        left.add(account, BorderLayout.WEST)
+        left.add(usage, BorderLayout.CENTER)
         header.add(left, BorderLayout.CENTER)
-        val right = JPanel(FlowLayout(FlowLayout.RIGHT, 4, 0))
+        // The buttons sit on their own row, so the account and usage line keeps the whole width.
+        val right = JPanel(FlowLayout(FlowLayout.LEFT, 4, 0))
         right.add(JButton("Connect AI assistant").also { it.addActionListener { connectAi?.invoke() ?: showMcp() } })
         right.add(JButton("Sign out").also { it.addActionListener { signOut() } })
-        header.add(right, BorderLayout.EAST)
+        header.add(right, BorderLayout.SOUTH)
         val main = JPanel(BorderLayout())
         main.add(header, BorderLayout.NORTH)
         main.add(tabs, BorderLayout.CENTER)
@@ -172,8 +175,10 @@ class SandscalePanel(
         }
         cards.show(this, SIGNED_IN)
         account.text = session.settings.orgName ?: "Sandscale"
+        account.toolTipText = account.text
         usage.text = ""
-        host.background("Reading usage", { session.api.usage() }) { r -> r.onSuccess { usage.text = it.summary() } }
+        usage.toolTipText = null
+        host.background("Reading usage", { session.api.usage() }) { r -> r.onSuccess { usage.text = it.summary(); usage.toolTipText = it.summary() } }
         reloadAll()
     }
 
