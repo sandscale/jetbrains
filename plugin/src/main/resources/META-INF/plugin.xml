@@ -1,0 +1,46 @@
+<!-- Copyright 2026 Sandscale, Inc. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<idea-plugin>
+    <id>dev.sandscale.jetbrains</id>
+    <name>Sandscale</name>
+    <vendor url="https://sandscale.dev" email="support@sandscale.dev">Sandscale</vendor>
+    <description><![CDATA[
+<p>Use <a href="https://sandscale.dev">Sandscale</a> without leaving the IDE: isolated cloud sandboxes,
+workspaces, workstations and build hosts for you and your AI agents.</p>
+<ul>
+  <li><b>Sign in with the browser</b> (or a sign-in code). Your session stays in the IDE's password storage.</li>
+  <li><b>Sandscale tool window</b>: your sandboxes, workspaces, workstations and build host leases. Start, stop,
+      pause and resume, fork, snapshot, read run logs, browse files, expose ports and share preview links.</li>
+  <li><b>Run in Sandscale</b>: a run configuration that runs a command in a fresh sandbox with this project's
+      files (cloned from your connected repository, or uploaded) and streams its output to the Run console.</li>
+  <li><b>Open in JetBrains Gateway</b>: open a workspace over SSH with short-lived certificates.</li>
+  <li><b>Connect your AI assistant</b> (JetBrains AI Assistant, Junie) to the Sandscale MCP server.</li>
+</ul>
+<p>Every limit and permission is decided by Sandscale's servers. The plugin sends no telemetry.
+<a href="https://sandscale.dev/privacy">Privacy policy</a>, <a href="https://sandscale.dev/terms">terms</a>.</p>
+]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Sandscale" anchor="right" icon="/icons/sandscale.svg"
+                    factoryClass="dev.sandscale.jetbrains.SandscaleToolWindowFactory"/>
+        <applicationConfigurable parentId="tools" id="dev.sandscale.settings" displayName="Sandscale"
+                                 instance="dev.sandscale.jetbrains.SandscaleConfigurable"/>
+        <configurationType implementation="dev.sandscale.jetbrains.SandscaleRunConfigurationType"/>
+        <notificationGroup id="Sandscale" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="Sandscale.Tools" text="Sandscale" popup="true" icon="/icons/sandscale.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="Sandscale.Show" class="dev.sandscale.jetbrains.ShowSandscaleAction" text="Show Sandscale"
+                    description="Open the Sandscale tool window"/>
+            <action id="Sandscale.ConnectAi" class="dev.sandscale.jetbrains.ConnectAiAssistantAction"
+                    text="Connect AI Assistant to Sandscale..."
+                    description="Show the Sandscale MCP server configuration for JetBrains AI Assistant or Junie"/>
+            <action id="Sandscale.SignOut" class="dev.sandscale.jetbrains.SignOutAction" text="Sign Out of Sandscale"
+                    description="Sign out of Sandscale in this IDE"/>
+        </group>
+    </actions>
+</idea-plugin>
